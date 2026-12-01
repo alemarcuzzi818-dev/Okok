@@ -1,0 +1,32 @@
+name: Build Ferrari Minecraft 1.12.2 mod
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master, ferrari-minecraft-1.12.2 ]
+    paths:
+      - 'Ferrari1122/**'
+      - '.github/workflows/ferrari-1.12.2.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '4.10.3'
+      - name: Restore texture PNG files
+        run: |
+          base64 -d Ferrari1122/src/main/resources/assets/ferrari1122/textures/entity/ferrari.png.b64 > Ferrari1122/src/main/resources/assets/ferrari1122/textures/entity/ferrari.png
+          base64 -d Ferrari1122/src/main/resources/assets/ferrari1122/textures/items/ferrari_spawn_egg.png.b64 > Ferrari1122/src/main/resources/assets/ferrari1122/textures/items/ferrari_spawn_egg.png
+      - name: Build Forge mod
+        working-directory: Ferrari1122
+        run: gradle --no-daemon clean build
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FerrariMod-Minecraft-1.12.2
+          path: Ferrari1122/build/libs/*.jar
